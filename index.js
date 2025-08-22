@@ -2,10 +2,17 @@ const express = require("express");
 const Redis = require("ioredis");
 
 const app = express();
-const redis = new Redis(); // defaults to localhost:6379
 const PORT = 3000;
 
-// Simple API with caching
+// Redis configuration (Use host according to local or AWS)
+const redis = new Redis({
+  host: process.env.REDIS_HOST || "127.0.0.1", // local default
+  port: process.env.REDIS_PORT || 6379,
+  password: process.env.REDIS_PASSWORD || null, // only if AUTH enabled in AWS
+  tls: process.env.REDIS_TLS === "true" ? {} : undefined, // enable TLS for AWS
+});
+
+// API with caching
 app.get("/user/:id", async (req, res) => {
   const userId = req.params.id;
 
